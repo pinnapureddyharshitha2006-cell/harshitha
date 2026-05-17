@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDU REC · Learn like an expert</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --indigo: #4F46E5;
+      --indigo-l: #818CF8;
+      --indigo-d: #3730A3;
+      --indigo-glow: rgba(79, 70, 229, 0.22);
+      --teal: #0D9488;
+      --teal-l: #2DD4BF;
+      --teal-glow: rgba(13, 148, 136, 0.22);
+      --amber: #F59E0B;
+      --amber-l: #FCD34D;
+      --amber-glow: rgba(245, 158, 11, 0.22);
+      --rose: #E11D48;
+      --rose-glow: rgba(225, 29, 72, 0.18);
+      --emerald: #059669;
+      --emerald-glow: rgba(5, 150, 105, 0.18);
+      --violet: #7C3AED;
+      --violet-glow: rgba(124, 58, 237, 0.2);
+
+      --bg-base: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-card2: #F1F5FF;
+      --border: rgba(79, 70, 229, 0.12);
+      --border-bright: rgba(79, 70, 229, 0.35);
+      --text-primary: #0F172A;
+      --text-secondary: #1E293B;
+      --text-muted: #64748B;
+      --shadow-color: 79, 70, 229;
+      --grid-line: rgba(79, 70, 229, 0.04);
+
+      /* CSE Kit theme vars */
+      --ou-primary: #1D4ED8;
+      --ou-accent: #0EA5E9;
+      --jntuh-primary: #0F766E;
+      --jntuh-accent: #A3E635;
+    }
+
+    body.dark {
+      --bg-base: #0B0F1A;
+      --bg-surface: #111827;
+      --bg-card: #161D2E;
+      --bg-card2: #1C2540;
+      --border: rgba(99, 102, 241, 0.2);
+      --border-bright: rgba(99, 102, 241, 0.45);
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #64748B;
+      --shadow-color: 99, 102, 241;
+      --grid-line: rgba(99, 102, 241, 0.05);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-base);
+      min-height: 100vh;
+      color: var(--text-primary);
+      transition: background 0.4s, color 0.3s;
+      background-image:
+        radial-gradient(ellipse at 15% 15%, rgba(79, 70, 229, 0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 85%, rgba(13, 148, 136, 0.07) 0%, transparent 55%),
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .watermark {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-15deg);
+      font-size: 9vw;
+      font-family: 'Syne', sans-serif;
+      font-weight: 900;
+      color: rgba(79, 70, 229, 0.04);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 0;
+      text-transform: uppercase;
+      letter-spacing: 16px;
+      user-select: none;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      background: rgba(248, 250, 252, 0.93);
+      backdrop-filter: blur(24px);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(79, 70, 229, 0.07);
+    }
+
+    body.dark nav {
+      background: rgba(11, 15, 26, 0.93);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 900;
+      font-size: 21px;
+      color: var(--indigo);
+      letter-spacing: 0.5px;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--indigo), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 17px;
+      box-shadow: 0 4px 14px var(--indigo-glow);
+      animation: logo-bounce 3.5s ease-in-out infinite;
+    }
+
+    @keyframes logo-bounce {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      50% {
+        transform: translateY(-3px) rotate(4deg);
+      }
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-toggle {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--indigo);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 15px;
+    }
+
+    .theme-toggle:hover {
+      background: var(--indigo-glow);
+      border-color: var(--indigo);
+      transform: rotate(20deg);
+    }
+
+    .nav-btn {
+      background: linear-gradient(135deg, var(--indigo), var(--indigo-d));
+      border: none;
+      color: white;
+      padding: 8px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+      box-shadow: 0 4px 14px var(--indigo-glow);
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--indigo-glow);
+    }
+
+    /* ── CSE KIT BAR ── */
+    .cse-kit-bar {
+      background: linear-gradient(90deg, var(--indigo-d) 0%, var(--teal) 100%);
+      padding: 0;
+      display: none;
+      align-items: stretch;
+      position: sticky;
+      top: 62px;
+      z-index: 90;
+      box-shadow: 0 3px 16px rgba(79, 70, 229, 0.18);
+      overflow: hidden;
+    }
+
+    .cse-kit-bar.show {
+      display: flex;
+    }
+
+    .cse-bar-label {
+      background: rgba(0, 0, 0, 0.18);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 0 18px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .cse-tabs-scroll {
+      display: flex;
+      overflow-x: auto;
+      flex: 1;
+      scrollbar-width: none;
+    }
+
+    .cse-tabs-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cse-tab {
+      padding: 10px 20px;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+    }
+
+    .cse-tab::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      right: 50%;
+      height: 3px;
+      background: white;
+      border-radius: 3px 3px 0 0;
+      transition: all 0.25s;
+    }
+
+    .cse-tab:hover {
+      color: white;
+    }
+
+    .cse-tab:hover::after {
+      left: 15%;
+      right: 15%;
+    }
+
+    .cse-tab.active {
+      color: white;
+      font-weight: 800;
+    }
+
+    .cse-tab.active::after {
+      left: 10%;
+      right: 10%;
+    }
+
+    .cse-tab .univ-badge {
+      font-size: 8px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-ou {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    .badge-jntuh {
+      background: rgba(163, 230, 53, 0.3);
+      color: #d9f99d;
+    }
+
+    /* ── CSE KIT SCREEN ── */
+    #screen-cse-kit {
+      padding-top: 0 !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+    }
+
+    .cse-kit-container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .cse-kit-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .cse-kit-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .cse-kit-header .sub-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .univ-switcher {
+      display: flex;
+      gap: 8px;
+    }
+
+    .univ-btn {
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      transition: 0.2s;
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .univ-btn.ou.active {
+      background: linear-gradient(135deg, #1D4ED8, #3B82F6);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.25);
+    }
+
+    .univ-btn.jntuh.active {
+      background: linear-gradient(135deg, #0F766E, #14B8A6);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.25);
+    }
+
+    .sem-filter {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .sem-pill {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      transition: 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .sem-pill:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .sem-pill.active {
+      background: var(--indigo-glow);
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .course-table-wrap {
+      background: var(--bg-card);
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(79, 70, 229, 0.07);
+    }
+
+    .course-row {
+      display: flex;
+      gap: 20px;
+      padding: 24px;
+      border-bottom: 1.5px solid var(--border);
+      transition: 0.2s;
+    }
+
+    .course-row:hover {
+      background: var(--bg-card2);
+    }
+
+    .course-sem-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--indigo-glow);
+      color: var(--indigo);
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Syne', sans-serif;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+    }
+
+    .course-row-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .course-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .course-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .course-name {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .course-code-type {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .course-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .res-btn {
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+      font-family: 'DM Sans', sans-serif;
+      white-space: nowrap;
+    }
+
+    .res-btn-yt {
+      background: rgba(255, 0, 0, 0.1);
+      color: #DC2626;
+    }
+
+    .res-btn-yt:hover {
+      background: rgba(255, 0, 0, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .res-btn-web {
+      background: var(--indigo-glow);
+      color: var(--indigo);
+    }
+
+    .res-btn-web:hover {
+      background: rgba(79, 70, 229, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .res-btn-search {
+      background: rgba(245, 158, 11, 0.1);
+      color: #92400E;
+    }
+
+    .res-btn-search:hover {
+      background: rgba(245, 158, 11, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .cse-section-header {
+      padding: 10px 20px;
+      background: linear-gradient(90deg, var(--indigo-glow), transparent);
+      border-bottom: 1.5px solid var(--border);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--indigo);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cse-section-header.jntuh {
+      background: linear-gradient(90deg, rgba(13, 148, 136, 0.1), transparent);
+      color: var(--teal);
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      background: var(--indigo);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 8px 24px var(--indigo-glow);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 300px;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ── SCREENS ── */
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 40px 24px;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--bg-card);
+      border-radius: 22px;
+      padding: 38px 34px;
+      width: 100%;
+      max-width: 500px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 8px 40px rgba(79, 70, 229, 0.09), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--indigo), var(--teal), var(--amber), var(--violet));
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--indigo);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .sub {
+      color: var(--text-muted);
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--indigo);
+      margin-bottom: 5px;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .input-wrapper i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--indigo);
+      font-size: 13px;
+      opacity: 0.6;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 11px 15px 11px 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    textarea {
+      padding-left: 15px;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px var(--indigo-glow);
+    }
+
+    .inp-group {
+      margin-bottom: 15px;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo), var(--indigo-d));
+      color: white;
+      box-shadow: 0 4px 18px var(--indigo-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px var(--indigo-glow);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--indigo);
+      border: 1.5px solid var(--indigo);
+    }
+
+    .btn-outline:hover {
+      background: var(--indigo-glow);
+    }
+
+    .btn-google {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 9px 20px;
+      display: inline-block;
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, var(--teal), #0a7568);
+      color: white;
+      box-shadow: 0 4px 18px var(--teal-glow);
+    }
+
+    .btn-teal:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px var(--teal-glow);
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, var(--amber), #d97706);
+      color: white;
+      box-shadow: 0 4px 18px var(--amber-glow);
+    }
+
+    .btn-violet {
+      background: linear-gradient(135deg, var(--violet), #6d28d9);
+      color: white;
+      box-shadow: 0 4px 18px var(--violet-glow);
+    }
+
+    .btn-violet:hover {
+      transform: translateY(-2px);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 18px 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1.5px;
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    .link {
+      color: var(--indigo);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .link:hover {
+      text-decoration: underline;
+    }
+
+    /* ── QUIZ TOGGLES ── */
+    .toggle-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .tog {
+      padding: 13px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: 0.2s;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .tog:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      transform: translateY(-2px);
+    }
+
+    .tog.sel {
+      border-color: var(--indigo);
+      background: var(--indigo-glow);
+      color: var(--indigo);
+      box-shadow: 0 4px 14px var(--indigo-glow);
+      transform: translateY(-2px);
+    }
+
+    .prog-bar {
+      width: 100%;
+      height: 5px;
+      background: var(--border);
+      border-radius: 20px;
+      margin: 10px 0 20px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--indigo), var(--teal));
+      border-radius: 20px;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ── TAB BUTTONS ── */
+    .source-tabs {
+      display: flex;
+      gap: 8px;
+      max-width: 960px;
+      width: 100%;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 9px 18px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      transition: 0.2s;
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--indigo), var(--indigo-d));
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 4px 14px var(--indigo-glow);
+    }
+
+    .tab-btn.teal.active {
+      background: linear-gradient(135deg, var(--teal), #0a7568);
+      border-color: transparent;
+      box-shadow: 0 4px 14px var(--teal-glow);
+    }
+
+    .tab-btn.violet.active {
+      background: linear-gradient(135deg, var(--violet), #6d28d9);
+      border-color: transparent;
+      box-shadow: 0 4px 14px var(--violet-glow);
+    }
+
+    /* ── RESULTS GRID ── */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    /* ── VIDEO CARD ── */
+    .vid-card {
+      background: var(--bg-card);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      transition: 0.25s;
+      position: relative;
+    }
+
+    .vid-card:hover {
+      border-color: var(--indigo);
+      box-shadow: 0 8px 32px rgba(79, 70, 229, 0.12);
+      transform: translateY(-4px);
+    }
+
+    .vid-card.expanded {
+      grid-column: span 2;
+      transform: none;
+      border-color: var(--indigo);
+      box-shadow: 0 8px 40px rgba(79, 70, 229, 0.15);
+    }
+
+    /* Top pick ribbon */
+    .top-pick-ribbon {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      background: linear-gradient(135deg, var(--amber), #d97706);
+      color: #431407;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 4px 10px 4px 6px;
+      border-bottom-right-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .vid-thumb {
+      aspect-ratio: 16/9;
+      background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--indigo);
+      font-size: 32px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    body.dark .vid-thumb {
+      background: linear-gradient(135deg, #1a1f3a, #0f1428);
+    }
+
+    .vid-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .vid-thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.42) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .play-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--indigo);
+      font-size: 18px;
+      transition: 0.2s;
+      opacity: 0;
+      z-index: 3;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .vid-card:hover .play-overlay {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .yt-play .play-overlay {
+      color: #FF0000;
+    }
+
+    .source-chip {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+      z-index: 4;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .chip-yt {
+      background: rgba(220, 38, 38, 0.88);
+      color: white;
+    }
+
+    .chip-coursera {
+      background: rgba(13, 148, 136, 0.88);
+      color: white;
+    }
+
+    .chip-book {
+      background: rgba(124, 58, 237, 0.88);
+      color: white;
+    }
+
+    .vid-info {
+      padding: 14px;
+      position: relative;
+    }
+
+    .vid-title {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .vid-ch {
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .vid-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .view-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Fav button */
+    .fav-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark .fav-btn {
+      background: rgba(22, 29, 46, 0.9);
+      color: #555;
+    }
+
+    .fav-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .fav-btn.active {
+      color: var(--rose);
+    }
+
+    .fav-btn.pop {
+      animation: heart-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes heart-pop {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.5);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    /* ── INLINE VIDEO PLAYER ── */
+    .video-player-container {
+      padding: 0;
+      background: #000;
+      display: none;
+    }
+
+    .video-player-container.visible {
+      display: block;
+    }
+
+    .video-player-container iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: none;
+      display: block;
+    }
+
+    /* ── COURSERA INLINE PANEL ── */
+    .coursera-inline-panel {
+      display: none;
+      padding: 0;
+    }
+
+    .coursera-inline-panel.visible {
+      display: block;
+    }
+
+    .coursera-inline-panel iframe {
+      width: 100%;
+      height: 380px;
+      border: none;
+      display: block;
+    }
+
+    .coursera-panel-info {
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.07), rgba(13, 148, 136, 0.03));
+      border-top: 1.5px solid rgba(13, 148, 136, 0.2);
+    }
+
+    .coursera-panel-info h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .coursera-panel-info p {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .coursera-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, var(--teal), #0a7568);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 11px;
+      transition: 0.2s;
+      box-shadow: 0 4px 14px var(--teal-glow);
+    }
+
+    .coursera-cta:hover {
+      transform: translateY(-2px);
+    }
+
+    /* ── BADGES ── */
+    .badge {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: rgba(79, 70, 229, 0.08);
+      color: var(--indigo);
+      border: 1px solid rgba(79, 70, 229, 0.18);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .badge-teal {
+      background: rgba(13, 148, 136, 0.09);
+      color: var(--teal);
+      border-color: rgba(13, 148, 136, 0.22);
+    }
+
+    .badge-violet {
+      background: rgba(124, 58, 237, 0.1);
+      color: var(--violet);
+      border-color: rgba(124, 58, 237, 0.22);
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.1);
+      color: #92400E;
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    .badge-emerald {
+      background: rgba(5, 150, 105, 0.1);
+      color: var(--emerald);
+      border-color: rgba(5, 150, 105, 0.22);
+    }
+
+    .badge-red {
+      background: rgba(220, 38, 38, 0.07);
+      color: var(--rose);
+      border-color: rgba(220, 38, 38, 0.15);
+    }
+
+    .badge-lime {
+      background: rgba(163, 230, 53, 0.12);
+      color: #3f6212;
+      border-color: rgba(163, 230, 53, 0.25);
+    }
+
+    .badge-sky {
+      background: rgba(14, 165, 233, 0.09);
+      color: #0284c7;
+      border-color: rgba(14, 165, 233, 0.22);
+    }
+
+    /* ── BOOK CARDS ── */
+    .book-card {
+      background: var(--bg-card);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      transition: 0.25s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .book-card:hover {
+      border-color: var(--violet);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(124, 58, 237, 0.13);
+    }
+
+    .book-cover {
+      height: 150px;
+      background: linear-gradient(135deg, #EDE9FE, #DDD6FE);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.dark .book-cover {
+      background: linear-gradient(135deg, #1e1535, #2d1f50);
+    }
+
+    .book-cover img {
+      height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+    }
+
+    .book-cover .no-cover {
+      font-size: 40px;
+      color: var(--violet);
+      opacity: 0.7;
+    }
+
+    .book-info {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .book-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .book-author {
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    .book-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--violet);
+      font-weight: 700;
+      font-size: 11px;
+      text-decoration: none;
+      margin-top: auto;
+    }
+
+    .book-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ── SEARCH TOP ── */
+    .search-top {
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .back-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .back-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tag-strip {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    /* ── LANDING ── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 18px;
+      margin-top: 40px;
+      max-width: 920px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      padding: 24px 20px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      transition: 0.25s;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(79, 70, 229, 0.1);
+    }
+
+    .feature-card .feat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .feat-yt {
+      background: rgba(220, 38, 38, 0.1);
+      color: #DC2626;
+      border: 1.5px solid rgba(220, 38, 38, 0.18);
+    }
+
+    .feat-coursera {
+      background: rgba(13, 148, 136, 0.1);
+      color: var(--teal);
+      border: 1.5px solid rgba(13, 148, 136, 0.18);
+    }
+
+    .feat-book {
+      background: rgba(124, 58, 237, 0.1);
+      color: var(--violet);
+      border: 1.5px solid rgba(124, 58, 237, 0.18);
+    }
+
+    .feat-cse {
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--indigo);
+      border: 1.5px solid rgba(79, 70, 229, 0.18);
+    }
+
+    .feat-fav {
+      background: rgba(245, 158, 11, 0.1);
+      color: #92400E;
+      border: 1.5px solid rgba(245, 158, 11, 0.18);
+    }
+
+    .feature-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .feature-card p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ── ALERTS ── */
+    .alert {
+      padding: 11px 15px;
+      border-radius: 12px;
+      background: rgba(79, 70, 229, 0.05);
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      font-size: 13px;
+      border: 1.5px solid rgba(79, 70, 229, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .alert-teal {
+      background: rgba(13, 148, 136, 0.05);
+      border-color: rgba(13, 148, 136, 0.18);
+    }
+
+    .alert-violet {
+      background: rgba(124, 58, 237, 0.05);
+      border-color: rgba(124, 58, 237, 0.18);
+    }
+
+    .alert-red {
+      background: rgba(220, 38, 38, 0.04);
+      border-color: rgba(220, 38, 38, 0.13);
+    }
+
+    /* ── STEP + MISC ── */
+    .step-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--indigo);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .err {
+      color: var(--rose);
+      font-size: 11px;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .spinner {
+      margin: 40px auto;
+      width: 38px;
+      height: 38px;
+      border: 4px solid var(--border);
+      border-top-color: var(--indigo);
+      border-radius: 50%;
+      animation: spin 0.8s infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .tab-panel {
+      display: none;
+      width: 100%;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ── HERO ── */
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(30px, 5.5vw, 56px);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .hero-title .pop {
+      color: var(--indigo);
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 14px auto;
+      text-align: center;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── CLOSE INLINE BTN ── */
+    .close-inline-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(79, 70, 229, 0.08);
+      border: 1.5px solid rgba(79, 70, 229, 0.2);
+      color: var(--indigo);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      margin: 8px 14px 8px;
+      transition: 0.2s;
+    }
+
+    .close-inline-btn:hover {
+      background: var(--indigo-glow);
+    }
+
+    /* ── MODAL ── */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-card);
+      border-radius: 22px;
+      max-width: 860px;
+      width: 92%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 20px 60px rgba(79, 70, 229, 0.12);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+
+    .modal-close {
+      background: rgba(79, 70, 229, 0.08);
+      border: 1.5px solid rgba(79, 70, 229, 0.2);
+      color: var(--indigo);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── FAVORITES SCREEN ── */
+    .fav-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .fav-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .fav-header .fav-count {
+      background: var(--indigo-glow);
+      color: var(--indigo);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(79, 70, 229, 0.18);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 60px;
+      margin-bottom: 16px;
+      opacity: 0.35;
+    }
+
+    .empty-state p {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--indigo-l);
+      border-radius: 3px;
+      opacity: 0.5;
+    }
+
+    select {
+      color: var(--text-primary);
+    }
+
+    select option {
+      background: var(--bg-card);
+    }
+
+    /* ── CONFETTI PARTICLE ── */
+    .confetti-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(80px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        padding: 12px 16px;
+      }
+
+      .card {
+        padding: 26px 18px;
+      }
+
+      .vid-card.expanded {
+        grid-column: span 1;
+      }
+
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .course-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .course-links {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="watermark">EDU REC</div>
+  <div id="toastEl" class="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+  <div class="app">
+    <nav>
+      <div class="logo">
+        <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+        <span>EDU<span style="color:var(--teal)">·</span>REC</span>
+      </div>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" onclick="toggleDarkMode()" title="Toggle dark mode"><i
+            class="fas fa-moon"></i></button>
+        <button class="nav-btn" id="navFavBtn" onclick="showScreen('favorites')"
+          style="background:linear-gradient(135deg,var(--amber),#d97706);box-shadow:0 4px 14px var(--amber-glow);"
+          title="My Favorites">
+          <i class="fas fa-heart"></i> <span id="navFavCount">0</span>
+        </button>
+        <button class="nav-btn" id="navCseBtn" onclick="toggleCseBar()" title="CSE Resource Kit"
+          style="background:linear-gradient(135deg,var(--teal),#0a7568);box-shadow:0 4px 14px var(--teal-glow);">
+          <i class="fas fa-code"></i> CSE Kit
+        </button>
+        <button class="nav-btn" id="navAuthBtn" onclick="showScreen('login')"><i class="fas fa-sign-in-alt"
+            style="margin-right:6px"></i>Sign In</button>
+      </div>
+    </nav>
+
+    <!-- CSE KIT BAR -->
+    <div id="cseKitBar" class="cse-kit-bar">
+      <div class="cse-bar-label"><i class="fas fa-university"></i> CSE Kit</div>
+      <div class="cse-tabs-scroll">
+        <button class="cse-tab active" onclick="selectCseTab('ou')" id="cse-tab-ou">
+          <i class="fas fa-graduation-cap"></i> Osmania University
+          <span class="univ-badge badge-ou">OU</span>
+        </button>
+        <button class="cse-tab" onclick="selectCseTab('jntuh')" id="cse-tab-jntuh">
+          <i class="fas fa-university"></i> JNTUH
+          <span class="univ-badge badge-jntuh">R22</span>
+        </button>
+        <button class="cse-tab" onclick="showScreen('cse-kit')">
+          <i class="fas fa-expand-alt"></i> Open Full View
+        </button>
+      </div>
+    </div>
+
+    <!-- COURSERA MODAL -->
+    <div id="courseraModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle">Course Details</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+
+    <!-- LANDING -->
+    <div class="screen active" id="screen-landing">
+      <div class="hero" style="text-align:center; width:100%; max-width:820px;">
+        <div class="hero-title">Learn <span class="pop">Anything</span> You Love 🎓</div>
+        <p class="hero-sub">Discover top-rated videos, courses, and books — all in one focused, polished space. Your
+          next favourite topic is one search away!</p>
+        <div style="display:flex;gap:14px;justify-content:center;margin:30px 0;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="user ? showScreen('topic') : showScreen('login')">🚀 Get Started</button>
+          <button class="btn btn-outline btn-sm" onclick="showScreen('signup')">✨ Create Account</button>
+        </div>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feat-icon feat-yt"><i class="fab fa-youtube"></i></div>
+          <h3>YouTube</h3>
+          <p>Top videos ranked by views — click to open directly in YouTube</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon feat-coursera"><i class="fas fa-laptop-code"></i></div>
+          <h3>Coursera</h3>
+          <p>Preview courses in-page, enroll in one click</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon feat-book"><i class="fas fa-book-open"></i></div>
+          <h3>Open Library</h3>
+          <p>Browse & read thousands of free books</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon feat-cse"><i class="fas fa-code"></i></div>
+          <h3>CSE Resource Kit</h3>
+          <p>Curated OU & JNTUH R22 semester-wise course links</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon feat-fav"><i class="fas fa-heart"></i></div>
+          <h3>Favourites</h3>
+          <p>Save your best finds and build your personal learning list</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="screen" id="screen-login">
+      <div class="card">
+        <h1>👋 Welcome Back!</h1>
+        <p class="sub">Sign in to continue learning</p>
+        <div class="inp-group">
+          <label class="label">Email</label>
+          <div class="input-wrapper"><i class="fas fa-envelope"></i><input id="loginEmail"
+              placeholder="you@example.com"></div>
+        </div>
+        <div class="inp-group">
+          <label class="label">Password</label>
+          <div class="input-wrapper"><i class="fas fa-key"></i><input type="password" id="loginPass"></div>
+          <div class="err" id="loginErr"></div>
+        </div>
+        <button class="btn btn-primary" onclick="doLogin()">Sign In →</button>
+        <div class="divider">or</div>
+        <button class="btn btn-google" onclick="googleLogin()"><i class="fab fa-google"></i> Continue with
+          Google</button>
+        <p style="text-align:center;margin-top:20px;font-size:13px;">No account? <span class="link"
+            onclick="showScreen('signup')">Create one ✨</span></p>
+      </div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="screen" id="screen-signup">
+      <div class="card">
+        <h1>🎉 Join the Fun!</h1>
+        <p class="sub">Set up your learning profile</p>
+        <div class="inp-group">
+          <label class="label">Full Name</label>
+          <div class="input-wrapper"><i class="fas fa-user"></i><input id="signupName" placeholder="Alex Rivera"></div>
+        </div>
+        <div class="inp-group">
+          <label class="label">Email</label>
+          <div class="input-wrapper"><i class="fas fa-envelope"></i><input id="signupEmail"
+              placeholder="you@example.com"></div>
+        </div>
+        <div class="inp-group">
+          <label class="label">Your goal (optional)</label>
+          <div class="input-wrapper"><i class="fas fa-comment"></i><input id="signupGoal"
+              placeholder="e.g., career change, hobby..."></div>
+        </div>
+        <div class="inp-group">
+          <label class="label">Learning Style</label>
+          <select id="signupStyle" style="padding-left:15px;">
+            <option>Visual 👀</option>
+            <option>Reading/Writing 📝</option>
+            <option>Auditory 🎧</option>
+            <option>Hands-on 🛠️</option>
+          </select>
+        </div>
+        <div class="inp-group">
+          <label class="label">Password</label>
+          <div class="input-wrapper"><i class="fas fa-lock"></i><input type="password" id="signupPass"></div>
+          <div class="err" id="signupErr"></div>
+        </div>
+        <button class="btn btn-primary" onclick="doSignup()">Create Account 🚀</button>
+        <div class="divider">or</div>
+        <button class="btn btn-google" onclick="googleLogin()"><i class="fab fa-google"></i> Sign up with Google</button>
+        <p style="text-align:center;margin-top:16px;font-size:13px;">Already have an account? <span class="link"
+            onclick="showScreen('login')">Sign in</span></p>
+      </div>
+    </div>
+
+    <!-- TOPIC -->
+    <div class="screen" id="screen-topic">
+      <div class="card">
+        <h1>🔍 What to Learn?</h1>
+        <p class="sub">Type a topic and we'll find the best resources for you!</p>
+        <div class="inp-group">
+          <div class="input-wrapper">
+            <i class="fas fa-search"></i>
+            <input id="topicInput" placeholder="Python, guitar, cooking, design..."
+              onkeydown="if(event.key==='Enter') goToQuiz()">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="goToQuiz()">Continue →</button>
+        <div
+          style="margin-top:16px;padding:13px;background:var(--bg-surface);border-radius:12px;font-size:12px;color:var(--text-muted);border:1.5px solid var(--border);">
+          💡 Try: <span class="link" onclick="quickSearch('Web Development')">Web Dev</span> ·
+          <span class="link" onclick="quickSearch('Data Science')">Data Science</span> ·
+          <span class="link" onclick="quickSearch('Python Programming')">Python</span> ·
+          <span class="link" onclick="quickSearch('Machine Learning')">ML</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="screen" id="screen-quiz">
+      <div class="card">
+        <div id="quizStepLabel" class="step-label">Step 1/2</div>
+        <div class="prog-bar">
+          <div class="prog-fill" id="quizProg" style="width:50%"></div>
+        </div>
+        <h2 id="quizQ"></h2>
+        <p id="quizSub" class="sub"></p>
+        <div class="toggle-row" id="quizOptions"></div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-outline" onclick="quizBack()">← Back</button>
+          <button class="btn btn-primary" onclick="quizNext()">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="screen" id="screen-results" style="justify-content:flex-start;padding-top:28px;">
+      <div class="search-top">
+        <button class="back-btn" onclick="showScreen('topic')"><i class="fas fa-arrow-left"></i> New Search</button>
+        <div class="search-bar">
+          <div class="input-wrapper" style="flex:1">
+            <i class="fas fa-search"></i>
+            <input id="resultSearch" placeholder="Refine search..." onkeydown="if(event.key==='Enter') reSearch()">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="reSearch()">Search</button>
+        </div>
+        <div id="tagStrip" class="tag-strip" style="margin:10px 0;"></div>
+
+        <div class="source-tabs">
+          <button class="tab-btn active" id="tab-yt" onclick="switchTab('yt')">
+            <i class="fab fa-youtube"></i> YouTube
+          </button>
+          <button class="tab-btn teal" id="tab-coursera" onclick="switchTab('coursera')">
+            <i class="fas fa-laptop-code"></i> Coursera
+          </button>
+          <button class="tab-btn violet" id="tab-books" onclick="switchTab('books')">
+            <i class="fas fa-book"></i> Books
+          </button>
+        </div>
+      </div>
+
+      <div id="resultsContainer" style="width:100%;max-width:960px;">
+        <div class="tab-panel active" id="panel-yt"></div>
+        <div class="tab-panel" id="panel-coursera"></div>
+        <div class="tab-panel" id="panel-books"></div>
+      </div>
+    </div>
+
+    <!-- FAVORITES -->
+    <div class="screen" id="screen-favorites" style="justify-content:flex-start;padding-top:28px;align-items:center;">
+      <div class="fav-header">
+        <button class="back-btn" onclick="showScreen('landing')"><i class="fas fa-arrow-left"></i> Back</button>
+        <h2 style="flex:1">❤️ My Favourites</h2>
+        <span class="fav-count" id="favCountBadge">0 saved</span>
+      </div>
+      <div id="favGrid" style="width:100%;max-width:960px;"></div>
+    </div>
+
+    <!-- CSE KIT FULL SCREEN -->
+    <div class="screen" id="screen-cse-kit" style="justify-content:flex-start;padding-top:28px;align-items:center;">
+      <div class="cse-kit-container">
+        <div class="cse-kit-header">
+          <div style="flex:1">
+            <h2>🎓 CSE Resource Kit</h2>
+            <div class="sub-label">Curated semester-wise YouTube & web resources for OU and JNTUH R22 students</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap; margin-top:10px;">
+            <button class="back-btn" style="margin-bottom:0" onclick="showScreen(lastScreen||'landing')"><i class="fas fa-arrow-left"></i> Back</button>
+            <div class="univ-switcher">
+              <button class="univ-btn ou active" id="univBtnOU" onclick="selectUniv('ou')"><i class="fas fa-graduation-cap"></i> OU</button>
+              <button class="univ-btn jntuh" id="univBtnJNTUH" onclick="selectUniv('jntuh')"><i class="fas fa-university"></i> JNTUH</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap; align-items:center;">
+          <div class="input-wrapper" style="flex:1; margin-bottom:0; min-width:250px;">
+            <i class="fas fa-search"></i>
+            <input type="text" id="kitSearchInput" placeholder="Search for a subject (e.g. Data Structures)..." oninput="filterKit()">
+          </div>
+          <div class="sem-filter" id="semFilter" style="margin-bottom:0"></div>
+        </div>
+
+        <!-- Table -->
+        <div class="course-table-wrap" id="courseTableWrap"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const YT_KEY = 'AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY';
+    const SUPABASE_URL = 'https://asknrfukycvdoerzwkra.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFza25yZnVreWN2ZG9lcnp3a3JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3MzkzODQsImV4cCI6MjA5NDMxNTM4NH0.zNoA6CcmSDe1RY5r_XWG-wltXkBOXeZ_iDxqRrQlzzE';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let user = null, quizStep = 0, quizAnswers = { level: '', want: '' }, topic = '', darkMode = false;
+    let activeTab = 'yt';
+    let currentlyOpenCourseCard = null;
+    let lastScreen = 'landing';
+    let cseBarVisible = false;
+    let activeCseTab = 'ou';
+    let activeUniv = 'ou';
+    let activeSem = 'all';
+
+    let favourites = [];
+
+    const quizQuestions = [
+      { key: 'level', label: 'Step 1/2', prog: '50%', q: 'Your skill level? 🌱', sub: 'We adapt resources to you', opts: ['Beginner 🌱', 'Intermediate 🌿', 'Advanced 🌳'] },
+      { key: 'want', label: 'Step 2/2', prog: '100%', q: 'Preferred format? 🎯', sub: 'Choose your learning vibe', opts: ['Tutorials 📹', 'Full Courses 📚', 'Quick Tips ⚡', 'Project-Based 🛠️'] }
+    ];
+
+    // ─────────────────────────────────────────────────────────────
+    //  CSE KIT DATA (from OU XLSX and JNTUH PDF)
+    // ─────────────────────────────────────────────────────────────
+    // Course data is now fetched dynamically from Supabase 'resource_kit' table
+
+    // JNTUH R22 data (from PDF)
+    // Course data is now fetched dynamically from Supabase 'resource_kit' table
+
+    // ─────────────────────────────────────────────────────────────
+    //  CSE KIT UI
+    // ─────────────────────────────────────────────────────────────
+    function toggleCseBar() {
+      cseBarVisible = !cseBarVisible;
+      document.getElementById('cseKitBar').classList.toggle('show', cseBarVisible);
+    }
+
+    function selectCseTab(univ) {
+      activeCseTab = univ;
+      document.getElementById('cse-tab-ou').classList.toggle('active', univ === 'ou');
+      document.getElementById('cse-tab-jntuh').classList.toggle('active', univ === 'jntuh');
+    }
+
+    function selectUniv(univ) {
+      activeUniv = univ;
+      activeSem = 'all';
+      document.getElementById('univBtnOU').classList.toggle('active', univ === 'ou');
+      document.getElementById('univBtnJNTUH').classList.toggle('active', univ === 'jntuh');
+      renderCseKit();
+    }
+
+    async function renderCseKit() {
+      const wrap = document.getElementById('courseTableWrap');
+      wrap.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted)"><i class="fas fa-spinner fa-spin"></i> Loading courses...</div>';
+
+      let query = supabaseClient
+        .from('resource_kit')
+        .select('*')
+        .eq('university', activeUniv);
+      
+      if (activeSem !== 'all') {
+        query = query.eq('sem', activeSem);
+      }
+
+      const { data, error } = await query.order('sem', { ascending: true }).order('name', { ascending: true });
+
+      if (error) { 
+        wrap.innerHTML = `<div style="padding:40px;text-align:center;color:var(--text-muted)">Error loading courses: ${error.message}</div>`;
+        return; 
+      }
+
+      const sems = [...new Set(data.map(c => c.sem))].sort((a, b) => a - b);
+
+      // Render semester filter
+      const sf = document.getElementById('semFilter');
+      sf.innerHTML = `<button class="sem-pill ${activeSem === 'all' ? 'active' : ''}" onclick="setSem('all')">All Sems</button>`;
+      sems.forEach(s => {
+        sf.innerHTML += `<button class="sem-pill ${activeSem === s ? 'active' : ''}" onclick="setSem(${s})">Sem ${s}</button>`;
+      });
+
+      if (!data.length) { wrap.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-muted)">No courses found.</div>'; return; }
+
+      let html = '';
+      let currentSem = null;
+
+      data.forEach(course => {
+        if (course.sem !== currentSem) {
+          currentSem = course.sem;
+          const cls = activeUniv === 'jntuh' ? 'jntuh' : '';
+          html += `<div class="cse-section-header ${cls}"><i class="fas fa-layer-group"></i> Semester ${course.sem}</div>`;
+        }
+
+        const typeCls = course.type === 'Theory' ? 'type-theory' : (course.type === 'Lab' ? 'type-lab' : 'type-elective');
+        const semBadgeCls = activeUniv === 'jntuh' ? 'jntuh' : '';
+
+        const ytLinks = course.yt_links.slice(0, 3).map(l =>
+          `<a class="res-btn ${l.isSearch ? 'res-btn-search' : 'res-btn-yt'}" href="${l.url}" target="_blank">
+                        <i class="${l.isSearch ? 'fas fa-search' : 'fab fa-youtube'}"></i> ${l.label.length > 28 ? l.label.slice(0, 28) + '…' : l.label}
+                    </a>`
+        ).join('');
+
+        const webLinks = course.web_links.slice(0, 2).map(l =>
+          `<a class="res-btn res-btn-web" href="${l.url}" target="_blank">
+                        <i class="fas fa-globe"></i> ${l.label.length > 24 ? l.label.slice(0, 24) + '…' : l.label}
+                    </a>`
+        ).join('');
+
+        const isFavorited = isFaved(course.id);
+        const favItem = { 
+          id: course.id, 
+          type: 'course', 
+          title: course.name, 
+          channel: `${activeUniv.toUpperCase()} · Sem ${course.sem}`, 
+          thumb: '', 
+          url: '#' 
+        };
+
+        html += `<div class="course-row">
+                    <div class="course-sem-badge ${activeUniv === 'jntuh' ? 'jntuh' : ''}">${course.sem}</div>
+                    <div class="course-row-main">
+                        <div class="course-row-top">
+                            <div>
+                                <div class="course-name-wrap">
+                                    <div class="course-name">${course.name}</div>
+                                    <button class="fav-btn ${isFavorited ? 'active' : ''}" 
+                                        onclick="toggleFav(${JSON.stringify(favItem).replace(/"/g, '&quot;')}, this, event)"
+                                        style="position:relative; top:auto; right:auto; background:var(--bg-base); border:1px solid var(--border-bright); flex-shrink:0;">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                                <div class="course-code-type">
+                                    <span class="type-pill ${typeCls}">${course.type}</span>
+                                    <span class="course-code-text">${course.code}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="course-links">
+                            ${ytLinks}
+                            ${webLinks}
+                        </div>
+                    </div>
+                </div>`;
+      });
+
+      wrap.innerHTML = html;
+    }
+
+    function setSem(s) {
+      activeSem = s;
+      renderCseKit();
+    }
+
+    function filterKit() {
+      const q = document.getElementById('kitSearchInput').value.toLowerCase();
+      const rows = document.querySelectorAll('.course-row');
+      rows.forEach(r => {
+        const name = r.querySelector('.course-name').textContent.toLowerCase();
+        const code = r.querySelector('.course-code-text').textContent.toLowerCase();
+        if (name.includes(q) || code.includes(q)) {
+          r.style.display = 'flex';
+        } else {
+          r.style.display = 'none';
+        }
+      });
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    //  THEME
+    // ─────────────────────────────────────────────────────────────
+    function toggleDarkMode() {
+      darkMode = !darkMode;
+      document.body.classList.toggle('dark', darkMode);
+      document.querySelector('#themeToggle i').className = darkMode ? 'fas fa-sun' : 'fas fa-moon';
+      localStorage.setItem('eduDark', darkMode);
+    }
+    if (localStorage.getItem('eduDark') === 'true') {
+      darkMode = true; document.body.classList.add('dark');
+      document.querySelector('#themeToggle i').className = 'fas fa-sun';
+    }
+
+    /* ── TOAST ── */
+    let toastTimer;
+    function showToast(msg, icon = '✓') {
+      const el = document.getElementById('toastEl');
+      el.querySelector('i').className = 'fas fa-' + (icon === '✓' ? 'check-circle' : 'heart');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    /* ── CONFETTI ── */
+    function confetti(x, y) {
+      const colors = ['var(--indigo)', 'var(--teal)', 'var(--amber)', 'var(--violet)', 'var(--emerald)'];
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.cssText = `left:${x + (Math.random() - 0.5) * 40}px;top:${y}px;background:${colors[i % colors.length]};animation-duration:${0.5 + Math.random() * 0.4}s;animation-delay:${Math.random() * 0.1}s;`;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+      }
+    }
+
+    /* ── FAVOURITES ── */
+    async function loadFavs() {
+      if (!user) { favourites = []; updateFavNav(); return; }
+      const { data, error } = await supabaseClient
+        .from('favorites')
+        .select('*');
+
+      if (error) { console.error('Error loading favs:', error); return; }
+      favourites = data.map(f => ({ ...f, id: f.resource_id })); // Sync internal ID
+      updateFavNav();
+    }
+
+    function updateFavNav() { document.getElementById('navFavCount').textContent = favourites.length; }
+    function isFaved(id) { return favourites.some(f => f.id === id); }
+
+    async function toggleFav(item, btn, event) {
+      if (!user) { showScreen('login'); showToast('Please sign in to save favourites'); return; }
+
+      event && event.stopPropagation();
+      const idx = favourites.findIndex(f => f.id === item.id);
+
+      if (idx >= 0) {
+        // Remove from Supabase
+        const { error } = await supabaseClient
+          .from('favorites')
+          .delete()
+          .eq('resource_id', item.id);
+
+        if (error) { showToast('Error removing favourite'); return; }
+
+        favourites.splice(idx, 1); btn.classList.remove('active');
+        showToast('Removed from favourites');
+      } else {
+        // Add to Supabase
+        const { data: session } = await supabaseClient.auth.getSession();
+        const userId = session?.session?.user?.id;
+
+        const { error } = await supabaseClient
+          .from('favorites')
+          .insert([{
+            user_id: userId,
+            resource_id: item.id,
+            type: item.type || 'yt',
+            title: item.title,
+            channel: item.channel,
+            thumb: item.thumb,
+            url: item.url
+          }]);
+
+        if (error) { showToast('Error saving favourite'); console.error(error); return; }
+
+        favourites.push(item); btn.classList.add('active', 'pop');
+        setTimeout(() => btn.classList.remove('pop'), 400);
+        if (event) confetti(event.clientX, event.clientY);
+        showToast('Added to favourites! ❤️', 'heart');
+      }
+      updateFavNav();
+      if (document.getElementById('screen-favorites').classList.contains('active')) renderFavScreen();
+    }
+    updateFavNav();
+
+    function renderFavScreen() {
+      document.getElementById('favCountBadge').textContent = favourites.length + ' saved';
+      const grid = document.getElementById('favGrid');
+      if (!favourites.length) {
+        grid.innerHTML = '<div class="empty-state"><div class="empty-icon">💔</div><p>No favourites yet — go search and heart some videos!</p></div>';
+        return;
+      }
+      const g = document.createElement('div'); g.className = 'results-grid';
+      favourites.forEach(f => {
+        const isCourse = f.type === 'course';
+        const card = document.createElement('div'); card.className = 'vid-card';
+        card.innerHTML = `
+                    <div class="vid-thumb ${isCourse ? '' : 'yt-play'}" onclick="${isCourse ? "showScreen('cse-kit')" : `playVideo('${f.id}')`}">
+                        ${f.thumb ? `<img src="${f.thumb}" alt="thumb">` : `<i class="fas ${isCourse ? 'fa-graduation-cap' : 'fab fa-youtube'}"></i>`}
+                        <div class="play-overlay"><i class="fas ${isCourse ? 'fa-external-link-alt' : 'fa-play'}"></i></div>
+                        <span class="source-chip ${isCourse ? 'chip-coursera' : 'chip-yt'}">
+                            <i class="fas ${isCourse ? 'fa-book-reader' : 'fab fa-youtube'}"></i> ${isCourse ? 'Resource Kit' : 'YouTube'}
+                        </span>
+                    </div>
+                    <div class="vid-info">
+                        <div class="vid-title">${f.title}</div>
+                        <div class="vid-ch"><i class="fas ${isCourse ? 'fa-university' : 'fa-user-circle'}"></i> ${f.channel}</div>
+                        <div class="vid-meta"><span class="badge ${isCourse ? 'badge-sky' : 'badge-red'}">
+                            <i class="fas ${isCourse ? 'fa-eye' : 'fa-play'}"></i> ${isCourse ? 'View Kit' : 'Click to Play'}</span>
+                        </div>
+                    </div>`;
+        const favBtn = document.createElement('button');
+        favBtn.className = 'fav-btn active'; favBtn.innerHTML = '❤️';
+        favBtn.onclick = (e) => { toggleFav(f, favBtn, e); renderFavScreen(); };
+        card.querySelector('.vid-info').appendChild(favBtn);
+        g.appendChild(card);
+      });
+      grid.innerHTML = ''; grid.appendChild(g);
+    }
+
+    /* ── AUTH ── */
+    // Listen for auth changes
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        user = {
+          name: session.user.user_metadata?.full_name || session.user.email.split('@')[0],
+          email: session.user.email,
+          meta: session.user.user_metadata
+        };
+        const btn = document.getElementById('navAuthBtn');
+        btn.innerHTML = `<i class="fas fa-sign-out-alt" style="margin-right:6px"></i>Sign Out`;
+        btn.onclick = doLogout;
+        loadFavs();
+      } else {
+        user = null;
+        const btn = document.getElementById('navAuthBtn');
+        btn.innerHTML = `<i class="fas fa-sign-in-alt" style="margin-right:6px"></i>Sign In`;
+        btn.onclick = () => showScreen('login');
+        favourites = [];
+        updateFavNav();
+      }
+    });
+
+    function showScreen(id) {
+      // Compulsory Login
+      if (!user && !['login', 'signup', 'landing'].includes(id)) {
+        id = 'login';
+      }
+
+      if (id !== 'favorites') lastScreen = document.querySelector('.screen.active')?.id?.replace('screen-', '') || 'landing';
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('screen-' + id);
+      if (target) target.classList.add('active');
+      
+      if (id === 'favorites') renderFavScreen();
+      if (id === 'cse-kit') { renderCseKit(); }
+    }
+
+    async function doLogin() {
+      const e = document.getElementById('loginEmail').value.trim();
+      const p = document.getElementById('loginPass').value;
+      if (!e || !p) { document.getElementById('loginErr').textContent = 'Fill all fields'; return; }
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email: e, password: p });
+      if (error) { document.getElementById('loginErr').textContent = error.message; return; }
+
+      showScreen('topic'); showToast(`Welcome back! 🎉`);
+    }
+
+    async function doSignup() {
+      const n = document.getElementById('signupName').value.trim();
+      const e = document.getElementById('signupEmail').value.trim();
+      const p = document.getElementById('signupPass').value;
+      if (!n || !e || !p) { document.getElementById('signupErr').textContent = 'Required fields'; return; }
+      if (p.length < 6) { document.getElementById('signupErr').textContent = 'Password too short'; return; }
+
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: e,
+        password: p,
+        options: { 
+          data: { 
+            full_name: n,
+            style: document.getElementById('signupStyle').value,
+            goal: document.getElementById('signupGoal').value
+          } 
+        }
+      });
+
+      if (error) { document.getElementById('signupErr').textContent = error.message; return; }
+      showToast(`Verification email sent! Please check your inbox.`);
+      showScreen('login');
+    }
+
+    async function googleLogin() {
+      const { data, error } = await supabaseClient.auth.signInWithOAuth({ 
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin
+        }
+      });
+      if (error) showToast(error.message, 'heart');
+    }
+
+    async function doLogout() {
+      await supabaseClient.auth.signOut();
+      showScreen('landing');
+      showToast('Signed out successfully');
+    }
+
+    /* ── QUIZ ── */
+    function goToQuiz() {
+      topic = document.getElementById('topicInput').value.trim();
+      if (!topic) return;
+      quizStep = 0; quizAnswers = { level: '', want: '' };
+      renderQuiz(); showScreen('quiz');
+    }
+    function quickSearch(t) { document.getElementById('topicInput').value = t; goToQuiz(); }
+    function renderQuiz() {
+      const q = quizQuestions[quizStep];
+      document.getElementById('quizStepLabel').textContent = q.label;
+      document.getElementById('quizProg').style.width = q.prog;
+      document.getElementById('quizQ').textContent = q.q;
+      document.getElementById('quizSub').textContent = q.sub;
+      const opts = document.getElementById('quizOptions'); opts.innerHTML = '';
+      q.opts.forEach(o => {
+        const d = document.createElement('div');
+        d.className = 'tog' + (quizAnswers[q.key] === o ? ' sel' : '');
+        d.textContent = o;
+        d.onclick = () => { quizAnswers[q.key] = o; renderQuiz(); };
+        opts.appendChild(d);
+      });
+    }
+    function quizNext() {
+      const q = quizQuestions[quizStep];
+      if (!quizAnswers[q.key]) { showToast('Please pick an option 👆'); return; }
+      if (quizStep < quizQuestions.length - 1) { quizStep++; renderQuiz(); }
+      else { showScreen('results'); fetchAll(); }
+    }
+    function quizBack() { if (quizStep > 0) { quizStep--; renderQuiz(); } else showScreen('topic'); }
+
+    /* ── TAB SWITCHING ── */
+    function switchTab(id) {
+      activeTab = id;
+      ['yt', 'coursera', 'books'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === id);
+        document.getElementById('panel-' + t).classList.toggle('active', t === id);
+      });
+    }
+
+    /* ── MODAL ── */
+    function closeModal() { document.getElementById('courseraModal').classList.remove('active'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    function playVideo(videoId) {
+      window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank');
+    }
+    function openCourse(slug, name) {
+      const url = slug ? `https://www.coursera.org/learn/${slug}` : `https://www.coursera.org/search?query=${encodeURIComponent(name)}`;
+      window.open(url, '_blank');
+    }
+
+    function formatViewCount(count) {
+      if (!count) return '';
+      if (count >= 1000000) return (count / 1000000).toFixed(1) + 'M views';
+      if (count >= 1000) return (count / 1000).toFixed(1) + 'K views';
+      return count + ' views';
+    }
+
+    /* ── TAGS ── */
+    function renderTags() {
+      const strip = document.getElementById('tagStrip'); strip.innerHTML = '';
+      const level = quizAnswers.level.split(' ')[0] || '';
+      const type = quizAnswers.want.split(' ')[0] || '';
+      [{ t: topic, c: 'badge' }, { t: level, c: 'badge badge-emerald' }, { t: type, c: 'badge badge-sky' }].forEach(({ t, c }) => {
+        if (t) { const s = document.createElement('span'); s.className = c; s.innerHTML = `<i class="fas fa-tag"></i> ${t}`; strip.appendChild(s); }
+      });
+    }
+
+    /* ── FETCH ALL ── */
+    async function fetchAll(query) {
+      const q = query || topic;
+      document.getElementById('resultSearch').value = q;
+      renderTags();
+      ['yt', 'coursera', 'books'].forEach(id => {
+        document.getElementById('panel-' + id).innerHTML = '<div class="spinner"></div>';
+      });
+      currentlyOpenCourseCard = null;
+      fetchYouTube(q);
+      fetchCourseraCourses(q);
+      fetchBooks(q);
+    }
+
+    function reSearch() {
+      const q = document.getElementById('resultSearch').value.trim();
+      if (q) { topic = q; fetchAll(); }
+    }
+
+    /* ── YOUTUBE ── */
+    async function fetchYouTube(q) {
+      const panel = document.getElementById('panel-yt');
+      const level = quizAnswers.level.split(' ')[0] || 'Beginner';
+      const type = quizAnswers.want.split(' ')[0] || 'tutorial';
+      const query = `${q} ${level} ${type} full course`;
+
+      try {
+        const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=15&q=${encodeURIComponent(query)}&type=video&key=${YT_KEY}`;
+        const searchData = await fetch(searchUrl).then(r => r.json());
+        if (searchData.error) throw new Error('api');
+        if (!searchData.items?.length) { panel.innerHTML = '<div class="alert">No videos found.</div>'; return; }
+
+        const videoIds = searchData.items.map(i => i.id.videoId).join(',');
+        const statsData = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=${videoIds}&key=${YT_KEY}`).then(r => r.json());
+        if (statsData.error) throw new Error('api');
+
+        const videos = (statsData.items || []).sort((a, b) => (parseInt(b.statistics?.viewCount) || 0) - (parseInt(a.statistics?.viewCount) || 0));
+        const topVideos = videos.slice(0, 9);
+        const grid = document.createElement('div'); grid.className = 'results-grid';
+
+        topVideos.forEach((video, index) => {
+          const vid = video.id;
+          const sn = video.snippet;
+          const thumb = sn.thumbnails?.medium?.url;
+          const viewCount = parseInt(video.statistics?.viewCount) || 0;
+          const favItem = { id: vid, type: 'yt', title: sn.title, channel: sn.channelTitle, thumb, url: `https://www.youtube.com/watch?v=${vid}` };
+
+          const card = document.createElement('div'); card.className = 'vid-card';
+          card.innerHTML = `
+                        <div class="vid-thumb yt-play" onclick="playVideo('${vid}')">
+                            ${index === 0 ? '<div class="top-pick-ribbon">🏆 Top Pick</div>' : ''}
+                            ${thumb ? `<img src="${thumb}" alt="thumb">` : '<i class="fab fa-youtube"></i>'}
+                            <div class="play-overlay"><i class="fas fa-play"></i></div>
+                            <span class="source-chip chip-yt"><i class="fab fa-youtube"></i> YouTube</span>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">${sn.title}</div>
+                            <div class="vid-ch"><i class="fas fa-user-circle"></i> ${sn.channelTitle}</div>
+                            <div class="view-count"><i class="fas fa-eye"></i> ${formatViewCount(viewCount)}</div>
+                            <div class="vid-meta">
+                                <span class="badge badge-red"><i class="fas fa-fire"></i> #${index + 1} Most Viewed</span>
+                                <span class="badge badge-emerald"><i class="fas fa-play"></i> Click to Play</span>
+                            </div>
+                        </div>`;
+          const favBtn = document.createElement('button');
+          favBtn.className = 'fav-btn' + (isFaved(vid) ? ' active' : '');
+          favBtn.innerHTML = '♥'; favBtn.title = 'Save to favourites';
+          favBtn.onclick = (e) => toggleFav(favItem, favBtn, e);
+          card.querySelector('.vid-info').appendChild(favBtn);
+          grid.appendChild(card);
+        });
+
+        panel.innerHTML = `<div class="alert alert-red"><i class="fab fa-youtube" style="color:#DC2626;margin-right:4px"></i> Top <strong>${topVideos.length} most-viewed</strong> results for <strong>"${q}"</strong> — click any card to play ▶️</div>`;
+        panel.appendChild(grid);
+
+      } catch (e) {
+        // API rate limited — show dataset links where available, search links for the rest
+        const level = quizAnswers.level.split(' ')[0] || 'beginner';
+        const type = quizAnswers.want.split(' ')[0] || 'tutorial';
+
+        // Try to match topic to Supabase dataset
+        const qLower = q.toLowerCase();
+        const { data: matched, error: matchErr } = await supabaseClient
+          .from('resource_kit')
+          .select('*')
+          .or(`name.ilike.%${q}%,code.ilike.%${q}%`);
+
+        let datasetLinks = [];
+        if (matched && matched.length > 0) {
+          (matched[0].yt_links || []).forEach(l => {
+            if (!l.isSearch) datasetLinks.push(l);
+          });
+        }
+
+        // Build fallback cards
+        const searches = [
+          { label: `${q} ${level} tutorial`, suffix: `${level} tutorial`, datasetUrl: datasetLinks[0]?.url || null, datasetLabel: datasetLinks[0]?.label || null },
+          { label: `${q} full course`, suffix: `full course`, datasetUrl: datasetLinks[1]?.url || null, datasetLabel: datasetLinks[1]?.label || null },
+          { label: `${q} ${type} for beginners`, suffix: `${type} for beginners`, datasetUrl: datasetLinks[2]?.url || null, datasetLabel: datasetLinks[2]?.label || null },
+        ];
+
+        panel.innerHTML = `<div class="alert alert-red"><i class="fab fa-youtube" style="color:#DC2626"></i> YouTube API quota reached — click to ${datasetLinks.length ? 'play curated videos or ' : ''}search directly on YouTube 🔍</div>`;
+        const grid = document.createElement('div'); grid.className = 'results-grid';
+
+        searches.forEach((s, idx) => {
+          const isDataset = !!s.datasetUrl;
+          const url = isDataset ? s.datasetUrl : `https://www.youtube.com/results?search_query=${encodeURIComponent(s.label)}`;
+          const card = document.createElement('div'); card.className = 'vid-card';
+          card.innerHTML = `
+                        <div class="vid-thumb yt-play" onclick="window.open('${url}','_blank')" style="background:linear-gradient(135deg,${isDataset ? '#EEF2FF,#E0E7FF' : '#FEF2F2,#FEE2E2'});cursor:pointer;">
+                            ${idx === 0 ? '<div class="top-pick-ribbon">🏆 Top Pick</div>' : ''}
+                            <i class="fab fa-youtube" style="font-size:44px;color:${isDataset ? 'var(--indigo)' : '#DC2626'};position:relative;z-index:2;"></i>
+                            <div class="play-overlay"><i class="fas fa-${isDataset ? 'play' : 'search'}"></i></div>
+                            <span class="source-chip chip-yt"><i class="fab fa-youtube"></i> YouTube</span>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">${isDataset ? s.datasetLabel : `Search: "${s.label}"`}</div>
+                            <div class="vid-ch"><i class="fab fa-youtube" style="color:#DC2626"></i> ${isDataset ? 'Direct curated link' : 'Opens YouTube search results'}</div>
+                            <div class="vid-meta">
+                                <span class="badge ${isDataset ? 'badge-emerald' : 'badge-red'}">
+                                    <i class="fas fa-${isDataset ? 'check-circle' : 'search'}"></i> ${isDataset ? 'Curated Link' : 'Search YouTube'}
+                                </span>
+                            </div>
+                        </div>`;
+          grid.appendChild(card);
+        });
+        panel.appendChild(grid);
+      }
+    }
+
+    /* ── COURSERA ── */
+    async function fetchCourseraCourses(q) {
+      const panel = document.getElementById('panel-coursera');
+      try {
+        const url = `https://api.coursera.org/api/courses.v1?q=search&query=${encodeURIComponent(q)}&fields=name,slug,photoUrl,partnerIds,domainTypes,description,specializations,launchDate&limit=30&includes=partners,specializations`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('coursera');
+        const data = await res.json();
+        const courses = data.elements || [];
+        if (!courses.length) { panel.innerHTML = '<div class="alert alert-teal">No Coursera courses found.</div>'; return; }
+
+        const sorted = [...courses].sort((a, b) => {
+          const aS = a.specializations?.length || 0, bS = b.specializations?.length || 0;
+          if (aS !== bS) return bS - aS;
+          return new Date(a.launchDate || 0) - new Date(b.launchDate || 0);
+        }).slice(0, 12);
+
+        const grid = document.createElement('div'); grid.className = 'results-grid';
+        sorted.forEach((c, idx) => {
+          const img = c.photoUrl || '';
+          const card = document.createElement('div'); card.className = 'vid-card';
+          card.onclick = () => openCourse(c.slug, c.name); card.style.cursor = 'pointer';
+          card.innerHTML = `
+                        <div class="vid-thumb">
+                            ${idx === 0 ? '<div class="top-pick-ribbon">🏆 Top Pick</div>' : ''}
+                            ${img ? `<img src="${img}" alt="course">` : '<i class="fas fa-laptop-code" style="font-size:32px"></i>'}
+                            <div class="play-overlay"><i class="fas fa-external-link-alt"></i></div>
+                            <span class="source-chip chip-coursera"><i class="fas fa-graduation-cap"></i> Coursera</span>
+                        </div>
+                        <div class="vid-info">
+                            <div class="vid-title">${c.name}</div>
+                            <div class="vid-ch">${c.description ? c.description.slice(0, 70) + '…' : 'University-level course'}</div>
+                            <div class="vid-meta">
+                                <span class="badge badge-teal"><i class="fas fa-trophy"></i> #${idx + 1} Top Course</span>
+                                <span class="badge badge-sky"><i class="fas fa-external-link-alt"></i> Open on Coursera</span>
+                            </div>
+                        </div>`;
+          grid.appendChild(card);
+        });
+
+        panel.innerHTML = `<div class="alert alert-teal"><i class="fas fa-laptop-code" style="color:var(--teal);margin-right:4px"></i> Top <strong>${sorted.length}</strong> courses for <strong>"${q}"</strong> — click to preview</div>`;
+        panel.appendChild(grid);
+
+      } catch (e) {
+        panel.innerHTML = `<div class="alert alert-teal">
+                    <i class="fas fa-laptop-code"></i> Could not load Coursera courses.
+                    <a href="https://www.coursera.org/search?query=${encodeURIComponent(q)}" target="_blank" class="link">Browse Coursera ↗</a>
+                </div>${buildCourseraFallback(q)}`;
+      }
+    }
+
+    function buildCourseraFallback(q) {
+      const items = [
+        { url: `https://www.coursera.org/search?query=${encodeURIComponent(q)}&productTypeDescription=Courses`, name: `Most Popular ${q} Courses`, description: 'Explore top courses on Coursera.' },
+        { url: `https://www.coursera.org/search?query=${encodeURIComponent(q)}&productTypeDescription=Specializations`, name: `Top ${q} Specializations`, description: 'Specialization tracks on Coursera.' },
+      ];
+      return `<div class="results-grid">${items.map((i, idx) => `
+                <div class="vid-card" style="cursor:pointer">
+                    ${idx === 0 ? '<div class="top-pick-ribbon">🏆 Top Pick</div>' : ''}
+                    <div class="vid-thumb" onclick="window.open('${i.url}','_blank')" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5)">
+                        <i class="fas fa-laptop-code" style="font-size:32px;color:var(--teal)"></i>
+                        <div class="play-overlay"><i class="fas fa-external-link-alt"></i></div>
+                        <span class="source-chip chip-coursera"><i class="fas fa-graduation-cap"></i> Coursera</span>
+                    </div>
+                    <div class="vid-info">
+                        <div class="vid-title">${i.name}</div>
+                        <div class="vid-ch">coursera.org →</div>
+                        <div class="vid-meta"><span class="badge badge-teal">Most Purchased</span></div>
+                    </div>
+                </div>`).join('')}</div>`;
+    }
+
+    /* ── BOOKS ── */
+    async function fetchBooks(q) {
+      const panel = document.getElementById('panel-books');
+      try {
+        const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=12&fields=key,title,author_name,isbn,cover_i,subject,first_publish_year,edition_count`;
+        const data = await fetch(url).then(r => r.json());
+        const books = (data.docs || []).sort((a, b) => (b.edition_count || 0) - (a.edition_count || 0)).slice(0, 12);
+        if (!books.length) { panel.innerHTML = '<div class="alert alert-violet">No books found for this topic.</div>'; return; }
+
+        const grid = document.createElement('div'); grid.className = 'results-grid';
+        books.forEach((b, idx) => {
+          const isbn = b.isbn?.[0];
+          const coverUrl = b.cover_i ? `https://covers.openlibrary.org/b/id/${b.cover_i}-M.jpg` : (isbn ? `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg` : '');
+          const link = b.key ? `https://openlibrary.org${b.key}` : `https://openlibrary.org/search?q=${encodeURIComponent(b.title)}`;
+          const author = (b.author_name || []).slice(0, 2).join(', ') || 'Unknown Author';
+          const year = b.first_publish_year ? ` · ${b.first_publish_year}` : '';
+          const card = document.createElement('div'); card.className = 'book-card';
+          card.innerHTML = `
+                        <div class="book-cover">
+                            ${idx === 0 ? '<div class="top-pick-ribbon" style="z-index:10">🏆 Top Pick</div>' : ''}
+                            ${coverUrl ? `<img src="${coverUrl}" alt="cover" onerror="this.style.display='none';this.nextSibling.style.display='flex'">` : ''}
+                            <div class="no-cover" ${coverUrl ? 'style="display:none"' : ''}><i class="fas fa-book"></i></div>
+                            <span class="source-chip chip-book">Open Library</span>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">${b.title}</div>
+                            <div class="book-author">${author}${year}</div>
+                            <div class="vid-meta" style="margin-bottom:10px">
+                                <span class="badge badge-violet"><i class="fas fa-star"></i> #${idx + 1} Popular</span>
+                                <span class="badge">${b.edition_count || 0}+ editions</span>
+                            </div>
+                            <a href="${link}" target="_blank" class="book-link"><i class="fas fa-external-link-alt"></i> Read on Open Library</a>
+                        </div>`;
+          grid.appendChild(card);
+        });
+
+        panel.innerHTML = `<div class="alert alert-violet"><i class="fas fa-book-open" style="color:var(--violet);margin-right:4px"></i> Top <strong>${books.length}</strong> books for <strong>"${q}"</strong> 📚</div>`;
+        panel.appendChild(grid);
+
+      } catch (e) {
+        panel.innerHTML = `<div class="alert alert-violet"><i class="fas fa-book"></i> Could not reach Open Library. <a href="https://openlibrary.org/search?q=${encodeURIComponent(q)}" target="_blank" class="link">Search manually ↗</a></div>`;
+      }
+    }
+  </script>
+</body>
+
+</html>
